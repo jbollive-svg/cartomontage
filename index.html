@@ -71,19 +71,6 @@ body.BOIX #run .fmt{color:#444}
 .hid{display:none!important}
 .machsel{display:flex;gap:16px}
 .machsel .bt{font-size:34px;padding:20px 40px}
-#invCard{display:flex;align-items:center;gap:16px;border:3px solid var(--warn);background:#FFF7EA;border-radius:14px;padding:10px 16px;margin-bottom:6px}
-#invCard.ok{border-color:var(--ok);background:#F1F8F3}
-#invCard .t{font-size:20px;font-weight:800} #invCard .s{font-size:15px;color:var(--grey)}
-#invCard button{margin-left:auto;font-size:22px;font-weight:800;padding:14px 26px;border:none;border-radius:12px;background:var(--warn);color:#fff}
-#invCard.ok button{background:var(--green)}
-.tinv{width:100%;border-collapse:collapse;font-size:18px}
-.tinv th{background:var(--green);color:#fff;padding:8px 6px;font-size:15px;text-align:left}
-.tinv td{padding:5px 6px;border-bottom:1px solid #e5e5e5}
-.tinv input{width:120px;font-size:24px;padding:6px 8px}
-.tinv .tot{color:var(--grey);font-size:14px;min-width:110px;display:inline-block}
-.tinv .grp td{background:var(--card);font-weight:800;color:var(--green);font-size:15px}
-.st.mod{color:#8a5a00}
-input[type=datetime-local]{font-size:24px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;font-family:inherit}
 </style>
 </head>
 <body>
@@ -96,7 +83,6 @@ input[type=datetime-local]{font-size:24px;padding:10px 14px;border:2px solid var
 <div id="etat"><span class="pt"></span><span id="etatTxt">Démarrage…</span><span class="h" id="heure"></span></div>
 
 <main>
-<div id="invCard" class="hid"><div><div class="t">📦 INVENTAIRE DES CARTONS</div><div class="s" id="invInfo">À faire chaque semaine : palettes à plat, palettes montées et sacs de colle.</div></div><button id="btInv">Faire l'inventaire</button></div>
 <!-- ===== Réglages (première utilisation) ===== -->
 <section id="setup" class="hid">
   <h2>Réglage de la tablette</h2>
@@ -148,39 +134,11 @@ input[type=datetime-local]{font-size:24px;padding:10px 14px;border:2px solid var
   <div class="champ"><label>Compteur machine maintenant</label><input type="number" inputmode="numeric" id="eCpt"><span class="aide" id="eCptDeb"></span></div>
   <div class="champ"><label>Rebuts (0 si aucun)</label><button class="pm" data-d="-1">−</button><input type="number" inputmode="numeric" id="eReb" style="width:140px" placeholder="?"><button class="pm" data-d="1">+</button></div>
   <div class="champ"><label>Cartons bons</label><input type="number" inputmode="numeric" id="eBons"><span class="aide">calculé : compteur − départ − rebuts. Corrigez si besoin.</span></div>
-  <div class="champ"><label>Heure de fin</label><input type="datetime-local" id="eFin"><span class="aide">Maintenant par défaut. À corriger si la série s'est arrêtée plus tôt (oubli la veille au soir, par exemple).</span></div>
   <div class="calc" id="eCalc"></div>
   <div class="champ" style="align-items:flex-start"><label>Observation</label>
     <div style="flex:1"><div class="chips" id="eChips"></div><input type="text" id="eCom" style="width:100%;font-size:20px;margin-top:8px" placeholder="(facultatif)"></div></div>
   <div class="err" id="eErr"></div>
   <div class="deux"><button class="go gris" id="eAnn">Retour</button><button class="go" id="eOk">✔ ENREGISTRER</button></div>
-</div></div>
-
-<!-- ===== Modifier une série ===== -->
-<div class="voile" id="vMod"><div class="modal">
-  <h3>Modifier la série du <span id="mTitre"></span></h3>
-  <div class="champ" style="align-items:flex-start"><label>Qui montait ?</label><div class="chips" id="mOps" style="flex:1"></div></div>
-  <div class="champ" style="align-items:flex-start"><label>Quel carton ?</label><div class="chips" id="mFmts" style="flex:1"></div></div>
-  <div class="champ"><label>Compteur au départ</label><input type="number" inputmode="numeric" id="mCptDeb"></div>
-  <div class="champ"><label>Compteur à la fin</label><input type="number" inputmode="numeric" id="mCptFin"></div>
-  <div class="champ"><label>Rebuts (0 si aucun)</label><input type="number" inputmode="numeric" id="mReb" style="width:160px"></div>
-  <div class="champ"><label>Cartons bons</label><input type="number" inputmode="numeric" id="mBons"><button class="mini" id="mRecalc">Recalculer</button></div>
-  <div class="champ"><label>Heure de fin</label><input type="datetime-local" id="mFin"><span class="aide" id="mDebTxt"></span></div>
-  <div class="champ"><label>Pauses (minutes)</label><input type="number" inputmode="numeric" id="mPause" style="width:160px"></div>
-  <div class="champ"><label>Observation</label><input type="text" id="mCom" style="flex:1;font-size:20px"></div>
-  <div class="err" id="mErr"></div>
-  <div class="deux"><button class="go gris" id="mAnn">Retour</button><button class="go" id="mOk">✔ ENREGISTRER LA CORRECTION</button></div>
-</div></div>
-
-<!-- ===== Inventaire ===== -->
-<div class="voile" id="vInv"><div class="modal" style="width:min(1150px,97vw)">
-  <h3>📦 Inventaire des cartons</h3>
-  <div class="champ" style="align-items:flex-start"><label>Qui fait l'inventaire ?</label><div class="chips" id="iOps" style="flex:1"></div></div>
-  <p class="aide" style="margin:4px 0 8px">Comptez les palettes dans tout le stock, puis les sacs de colle en bas de page. Demi-palette = 0,5. Écrivez 0 s'il n'y en a pas : aucune case ne doit rester vide.</p>
-  <table class="tinv" id="tInv"></table>
-  <div class="champ"><label>Observation</label><input type="text" id="iCom" style="flex:1;font-size:20px" placeholder="(facultatif)"></div>
-  <div class="err" id="iErr"></div>
-  <div class="deux"><button class="go gris" id="iAnn">Retour</button><button class="go" id="iOk">✔ ENREGISTRER L'INVENTAIRE</button></div>
 </div></div>
 
 <!-- ===== Code réglages ===== -->
@@ -212,13 +170,12 @@ const DEF_FMTS=[
  {code:"TOMATE",nom:"40x30x12 Marianne noir",taille:"40x30"},
  {code:"NEUTRO",nom:"40x30x20 Neutre",taille:"40x30"},
  {code:"LDL",nom:"60x40x12 Aubergines Lidl",taille:"60x40"}];
-const DEF_INV=[{"produit":"LÉGUMES","article":"PLAQUE BON ET ENGAGE","dim":"60*40*12","upPlat":600,"upMonte":70,"unite":null},{"produit":"LÉGUMES","article":"PLAQUE MARIANNE PLAFORM","dim":"60*40*12","upPlat":600,"upMonte":70,"unite":null},{"produit":"LÉGUMES","article":"LIDL","dim":"60*40*12","upPlat":600,"upMonte":70,"unite":null},{"produit":"LÉGUMES","article":"METRO CHEF","dim":"40*30*22","upPlat":640,"upMonte":90,"unite":null},{"produit":"LÉGUMES","article":"METRO NEUTRE","dim":"40*30*22","upPlat":600,"upMonte":90,"unite":null},{"produit":"LÉGUMES","article":"MARIANNE","dim":"40*30*14,5","upPlat":600,"upMonte":120,"unite":null},{"produit":"FRAISE","article":"MARIANNE","dim":"40*30*10,5","upPlat":1600,"upMonte":200,"unite":null},{"produit":"FRAISE","article":"MARIANNE","dim":"60*40*10,5","upPlat":null,"upMonte":null,"unite":null},{"produit":"FRAISE","article":"MARIANNE NOIR SACFEL 800G","dim":"30*20*7","upPlat":3200,"upMonte":300,"unite":null},{"produit":"SAC DE COLLE","article":"SACS DE COLLE (15 kg)","dim":"","upPlat":null,"upMonte":null,"unite":"sacs"}];
 const COMS=["Panne","Réglage machine","Manque de cartons","Problème de colle","Bourrage","Fin de journée","Changement d'équipe"];
 const $=id=>document.getElementById(id);
-let S=load(); if(!S.inv||S.invV!==2){S.inv=DEF_INV;S.invV=2;} let selOps=[], selFmt=null, sending=false, lastOk=null, lastErr=null;
+let S=load(); let selOps=[], selFmt=null, sending=false, lastOk=null, lastErr=null;
 
 function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)return s;}catch(e){}
-  return {machine:null,url:"",key:"",pin:"",ops:DEF_OPS,fmts:DEF_FMTS,lastCpt:null,cur:null,queue:[],recent:[],lastOps:[],inv:DEF_INV,lastInv:null};}
+  return {machine:null,url:"",key:"",pin:"",ops:DEF_OPS,fmts:DEF_FMTS,lastCpt:null,cur:null,queue:[],recent:[],lastOps:[]};}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alertErr("Mémoire de la tablette pleine ou indisponible");}}
 function uid(){return (S.machine||"X")+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
 function hm(d){d=new Date(d);return d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});}
@@ -226,26 +183,15 @@ function dur(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),h=Math.floor(m/6
 function nbr(v){return v===""||v==null?null:Number(v);}
 function fmtN(n){return n==null?"":Number(n).toLocaleString("fr-FR");}
 function alertErr(t){$("etatTxt").textContent=t;}
-function dtl(d){d=new Date(d);const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());}
-function jm(d){return new Date(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"numeric"});}
-// une série reste modifiable jusqu'au lendemain soir inclus
-function limite(r){const d=new Date(r.debut);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+2);}
 
 /* ---------- écrans ---------- */
 function show(id){for(const s of ["setup","idle","run"])$(s).classList.toggle("hid",s!==id);}
 function render(){
   document.body.className=S.machine||"";
   $("lblMach").textContent=S.machine?("MACHINE "+S.machine):"—";
-  $("invCard").classList.toggle("hid",!S.machine||!S.url);
   if(!S.machine||!S.url){renderSetup();show("setup");return;}
-  renderInvCard();
   if(S.cur){renderRun();show("run");}else{renderIdle();show("idle");}
   renderRecent(); renderEtat();
-}
-function renderInvCard(){
-  const j=S.lastInv?Math.floor((Date.now()-new Date(S.lastInv))/86400000):null, ok=j!=null&&j<7;
-  $("invCard").classList.toggle("ok",ok);
-  $("invInfo").textContent=S.lastInv?("Dernier inventaire saisi sur cette tablette : "+jm(S.lastInv)+(ok?".":" — à refaire cette semaine.")):"À faire chaque semaine : palettes à plat, palettes montées et sacs de colle.";
 }
 function renderSetup(){
   document.querySelectorAll(".machsel .bt").forEach(b=>b.classList.toggle("sel",b.dataset.m===S.machine));
@@ -274,12 +220,10 @@ function renderRun(){
   $("rChrono").textContent=dur(now-new Date(c.start)-pauseMs(c,now));
 }
 function renderRecent(){
-  const now=Date.now();
-  const rows=S.recent.filter(r=>now<limite(r)).slice(0,8).map(r=>{
-    const att=S.queue.some(q=>q.id===r.id||q.serie===r.id);
-    const st=r.annule?'<span class="st ann">annulée</span>':((att?'<span class="st att">⏳ en attente d\'envoi</span>':'<span class="st ok">✔ envoyée</span>')+(r.modifie?' <span class="st mod">· modifiée</span>':''));
-    const can=!r.annule&&!!r.item;
-    return `<tr><td>${jm(r.debut)} ${hm(r.debut)}–${hm(r.fin)}</td><td><b>${esc(r.format)}</b></td><td>${esc(r.ops.join(", "))}</td><td>${fmtN(r.bons)} bons</td><td>${fmtN(r.rebuts)} rebuts</td><td>${st}</td><td>${can?`<button class="mini" data-mod="${r.id}">Modifier</button> <button class="mini" data-ann="${r.id}">Annuler</button>`:""}</td></tr>`;}).join("");
+  const rows=S.recent.slice(0,6).map(r=>{
+    const st=r.annule?'<span class="st ann">annulée</span>':(S.queue.some(q=>q.id===r.id)?'<span class="st att">⏳ en attente d\'envoi</span>':'<span class="st ok">✔ envoyée</span>');
+    const can=!r.annule&&(Date.now()-new Date(r.fin))<30*60000;
+    return `<tr><td>${hm(r.debut)}–${hm(r.fin)}</td><td><b>${esc(r.format)}</b></td><td>${esc(r.ops.join(", "))}</td><td>${fmtN(r.bons)} bons</td><td>${fmtN(r.rebuts)} rebuts</td><td>${st}</td><td>${can?`<button class="mini" data-ann="${r.id}">Annuler</button>`:""}</td></tr>`;}).join("");
   const html=rows||'<tr><td class="aide">Aucune série pour l\'instant.</td></tr>';
   $("tRecent").innerHTML=html; $("tRecent2").innerHTML=html;
 }
@@ -302,10 +246,6 @@ document.addEventListener("click",ev=>{
     $("idleErr").textContent="";renderIdle();}
   else if(b.dataset.f!=null){selFmt=b.dataset.f;renderIdle();}
   else if(b.dataset.m){S.machine=b.dataset.m;document.body.className=S.machine;renderSetup();$("lblMach").textContent="MACHINE "+S.machine;}
-  else if(b.dataset.mo!=null){const o=b.dataset.mo;if(modOps.includes(o))modOps=modOps.filter(x=>x!==o);else if(modOps.length<3)modOps.push(o);renderMod();}
-  else if(b.dataset.mf!=null){modFmt=b.dataset.mf;renderMod();}
-  else if(b.dataset.io!=null){invOp=b.dataset.io;renderInvOps();}
-  else if(b.dataset.mod){ouvrirMod(b.dataset.mod);}
   else if(b.dataset.ann){confirmer("Annuler cette série ? Elle sera barrée dans le Google Sheet.",()=>annuler(b.dataset.ann));}
   else if(b.dataset.d){$("eErr").textContent="";const v=Math.max(0,(nbr($("eReb").value)||0)+Number(b.dataset.d));$("eReb").value=v;majCalc(true);}
   else if(b.dataset.c){$("eCom").value=($("eCom").value?$("eCom").value+" · ":"")+b.dataset.c;}
@@ -332,7 +272,6 @@ $("btEnd").onclick=()=>{
   const c=S.cur; $("eFmt").textContent=c.fmt+" · "+c.ops.join(", ");
   $("eCpt").value=""; $("eReb").value=""; $("eBons").value=""; $("eCom").value=""; $("eErr").textContent="";
   $("eCptDeb").textContent="départ : "+fmtN(c.cptDeb); $("eBons").dataset.man="";
-  $("eFin").value=dtl(new Date()); $("eFin").dataset.auto=$("eFin").value; $("eFin").min=dtl(c.start); $("eFin").max=dtl(new Date());
   $("eChips").innerHTML=COMS.map(t=>`<button class="bt" data-c="${esc(t)}">${esc(t)}</button>`).join("");
   majCalc(); $("vEnd").classList.add("on");
 };
@@ -340,12 +279,10 @@ $("eAnn").onclick=()=>$("vEnd").classList.remove("on");
 $("eCpt").addEventListener("input",()=>{$("eErr").textContent="";majCalc(true);});
 $("eReb").addEventListener("input",()=>{$("eErr").textContent="";majCalc(true);});
 $("eBons").addEventListener("input",()=>{$("eBons").dataset.man="1";majCalc(false);});
-$("eFin").addEventListener("input",()=>{$("eErr").textContent="";majCalc(false);});
-function finSaisie(){const e=$("eFin");if(!e.value||e.value===e.dataset.auto)return new Date();return new Date(e.value);}
 function majCalc(recalc){
   const c=S.cur,fin=nbr($("eCpt").value),reb=nbr($("eReb").value);
   if(recalc&&!$("eBons").dataset.man&&fin!=null)$("eBons").value=Math.max(0,fin-c.cptDeb-(reb||0));
-  const now=finSaisie(),h=(now-new Date(c.start)-pauseMs(c,now))/3600000,b=nbr($("eBons").value);
+  const now=new Date(),h=(now-new Date(c.start)-pauseMs(c,now))/3600000,b=nbr($("eBons").value);
   $("eCalc").textContent="Durée de travail : "+dur(h*3600000)+(b?"  ·  cadence : "+Math.round(b/Math.max(h,0.01)).toLocaleString("fr-FR")+" cartons / heure":"");
 }
 $("eOk").onclick=()=>{
@@ -354,106 +291,24 @@ $("eOk").onclick=()=>{
   if(fin<c.cptDeb){err.textContent="Le compteur ("+fmtN(fin)+") est plus petit qu'au départ ("+fmtN(c.cptDeb)+").";return;}
   if(reb==null){err.textContent="Saisissez les rebuts (0 s'il n'y en a pas).";return;}
   if(bons==null){err.textContent="Saisissez le nombre de cartons bons.";return;}
-  const now=finSaisie(), main=$("eFin").value!==$("eFin").dataset.auto;
-  if(now<=new Date(c.start)){err.textContent="L'heure de fin est avant le début de la série ("+hm(c.start)+").";return;}
-  if(now>new Date(Date.now()+60000)){err.textContent="L'heure de fin est dans le futur.";return;}
-  const h=(now-new Date(c.start)-pauseMs(c,now))/3600000;
+  const now=new Date(), h=(now-new Date(c.start)-pauseMs(c,now))/3600000;
   if(bons>0&&h>0&&bons/h>3000&&!err.dataset.f){err.textContent="Plus de 3 000 cartons/heure : vérifiez le compteur, puis appuyez de nouveau sur Enregistrer.";err.dataset.f=1;return;}
   delete err.dataset.f;
   const last=c.pauses[c.pauses.length-1]; if(last&&!last.e)last.e=now.toISOString();
-  const pmin=Math.max(0,Math.round(pauseMs(c,now)/60000));
+  const pmin=Math.round(pauseMs(c,now)/60000);
   const item={type:"serie",id:c.id,date:c.start,machine:S.machine,ops:c.ops,format:c.fmt,debut:c.start,fin:now.toISOString(),
     pauseMin:pmin,pause1:c.pauses.length?c.pauses[0].s:null,cptDeb:c.cptDeb,cptFin:fin,rebuts:reb,bons:bons,bonsCorriges:!!$("eBons").dataset.man,
-    commentaire:($("eCom").value.trim()+(main?" · heure de fin saisie par l'opérateur":"")).replace(/^ · /,""),nbPauses:c.pauses.length};
+    commentaire:$("eCom").value.trim(),nbPauses:c.pauses.length};
   enqueue(item);
-  S.recent.unshift({id:c.id,debut:c.start,fin:item.fin,format:c.fmt,ops:c.ops,bons:bons,rebuts:reb,item:item});
-  S.recent=S.recent.slice(0,60); S.lastCpt=fin; S.cur=null; save();
+  S.recent.unshift({id:c.id,debut:c.start,fin:item.fin,format:c.fmt,ops:c.ops,bons:bons,rebuts:reb});
+  S.recent=S.recent.slice(0,30); S.lastCpt=fin; S.cur=null; save();
   $("vEnd").classList.remove("on"); render();
 };
 function annuler(id){const r=S.recent.find(x=>x.id===id);if(!r)return;r.annule=true;
   const qi=S.queue.findIndex(q=>q.id===id&&q.type==="serie");
-  S.queue=S.queue.filter(q=>!(q.type==="modif"&&q.serie===id));
   if(qi>=0)S.queue.splice(qi,1);else enqueue({type:"annul",id:uid(),serie:id,t:new Date().toISOString()});
   save();render();}
 function confirmer(t,fn){$("cTxt").textContent=t;$("vConf").classList.add("on");$("cOk").onclick=()=>{$("vConf").classList.remove("on");fn();};$("cNo").onclick=()=>$("vConf").classList.remove("on");}
-
-/* ---------- modifier une série (jusqu'au lendemain inclus) ---------- */
-let modId=null, modOps=[], modFmt=null;
-function renderMod(){
-  const ops=S.ops.concat(modOps.filter(o=>!S.ops.includes(o)));
-  $("mOps").innerHTML=ops.map(o=>`<button class="bt${modOps.includes(o)?" sel":""}" data-mo="${esc(o)}">${esc(o)}</button>`).join("");
-  const codes=S.fmts.map(f=>f.code); if(modFmt&&!codes.includes(modFmt))codes.push(modFmt);
-  $("mFmts").innerHTML=codes.map(c=>`<button class="bt${modFmt===c?" sel":""}" data-mf="${esc(c)}">${esc(c)}</button>`).join("");
-}
-function ouvrirMod(id){
-  const r=S.recent.find(x=>x.id===id); if(!r||!r.item)return;
-  if(Date.now()>=limite(r)){render();return;}
-  const it=r.item; modId=id; modOps=it.ops.slice(); modFmt=it.format;
-  $("mTitre").textContent=jm(it.debut)+" · "+hm(it.debut)+"–"+hm(it.fin);
-  $("mCptDeb").value=it.cptDeb; $("mCptFin").value=it.cptFin; $("mReb").value=it.rebuts; $("mBons").value=it.bons;
-  $("mFin").value=dtl(it.fin); $("mFin").dataset.orig=$("mFin").value; $("mFin").min=dtl(it.debut); $("mDebTxt").textContent="début : "+jm(it.debut)+" à "+hm(it.debut);
-  $("mPause").value=it.pauseMin||0; $("mCom").value=it.commentaire||""; $("mErr").textContent="";
-  renderMod(); $("vMod").classList.add("on");
-}
-$("mAnn").onclick=()=>$("vMod").classList.remove("on");
-$("mRecalc").onclick=()=>{const a=nbr($("mCptDeb").value),b=nbr($("mCptFin").value),r=nbr($("mReb").value)||0;if(a!=null&&b!=null)$("mBons").value=Math.max(0,b-a-r);};
-$("mOk").onclick=()=>{
-  const r=S.recent.find(x=>x.id===modId), err=$("mErr"); if(!r)return;
-  const cd=nbr($("mCptDeb").value),cf=nbr($("mCptFin").value),reb=nbr($("mReb").value),bons=nbr($("mBons").value),pm=nbr($("mPause").value)||0;
-  if(!modOps.length){err.textContent="Choisissez au moins une personne.";return;}
-  if(cd==null||cf==null){err.textContent="Saisissez les deux compteurs.";return;}
-  if(cf<cd){err.textContent="Le compteur de fin est plus petit que celui de départ.";return;}
-  if(reb==null||reb<0){err.textContent="Saisissez les rebuts (0 s'il n'y en a pas).";return;}
-  if(bons==null||bons<0){err.textContent="Saisissez le nombre de cartons bons.";return;}
-  const fin=$("mFin").value===$("mFin").dataset.orig?new Date(r.item.fin):new Date($("mFin").value);
-  if(!(fin>new Date(r.item.debut))){err.textContent="L'heure de fin est avant le début de la série.";return;}
-  if(fin>new Date(Date.now()+60000)){err.textContent="L'heure de fin est dans le futur.";return;}
-  if(pm<0||pm*60000>=fin-new Date(r.item.debut)){err.textContent="Les pauses sont plus longues que la série.";return;}
-  const now=new Date().toISOString();
-  const it=Object.assign({},r.item,{ops:modOps.slice(),format:modFmt,cptDeb:cd,cptFin:cf,rebuts:reb,bons:bons,fin:fin.toISOString(),pauseMin:pm,commentaire:$("mCom").value.trim(),modifie:true,modifieLe:now,bonsCorriges:r.item.bonsCorriges||bons!==cf-cd-reb});
-  const q=S.queue.find(x=>x.type==="serie"&&x.id===modId);
-  if(q)Object.assign(q,it);                       // pas encore envoyée : on corrige l'envoi en attente
-  else{S.queue=S.queue.filter(x=>!(x.type==="modif"&&x.serie===modId));enqueue({type:"modif",id:uid(),serie:modId,t:now,item:it});}
-  Object.assign(r,{item:it,fin:it.fin,format:it.format,ops:it.ops,bons:bons,rebuts:reb,modifie:true});
-  if(S.recent.filter(x=>!x.annule)[0]===r&&!S.cur)S.lastCpt=cf;
-  save(); $("vMod").classList.remove("on"); render(); flush();
-};
-
-/* ---------- inventaire hebdomadaire des cartons ---------- */
-let invOp=null;
-function renderInvOps(){$("iOps").innerHTML=S.ops.map(o=>`<button class="bt${invOp===o?" sel":""}" data-io="${esc(o)}">${esc(o)}</button>`).join("");}
-function totInv(i){
-  const a=S.inv[i]; if(a.unite)return;
-  const p=nbr(document.querySelector(`[data-ip="${i}"]`).value),m=nbr(document.querySelector(`[data-im="${i}"]`).value);
-  document.querySelector(`[data-tp="${i}"]`).textContent=(p!=null&&a.upPlat)?"= "+fmtN(Math.round(p*a.upPlat))+" plaques":"";
-  document.querySelector(`[data-tm="${i}"]`).textContent=(m!=null&&a.upMonte)?"= "+fmtN(Math.round(m*a.upMonte))+" cartons":"";
-}
-$("btInv").onclick=()=>{
-  invOp=(S.cur&&S.cur.ops[0])||(S.lastOps&&S.lastOps[0])||null; renderInvOps(); $("iCom").value=""; $("iErr").textContent="";
-  let h='<tr><th>Carton</th><th>Dimension</th><th>Palettes À PLAT (plaques)</th><th>Palettes MONTÉES (cartons)</th></tr>',g=null;
-  S.inv.forEach((a,i)=>{
-    if(a.produit!==g){g=a.produit;h+=`<tr class="grp"><td colspan="4">${esc(g||"")}</td></tr>`;}
-    if(a.unite){h+=`<tr><td><b>${esc(a.article)}</b></td><td>${esc(a.dim||"")}</td><td colspan="2"><input type="number" inputmode="decimal" step="0.5" min="0" data-iq="${i}"> <span class="tot">${esc(a.unite)} en stock (entamé = 0,5)</span></td></tr>`;return;}
-    h+=`<tr><td><b>${esc(a.article)}</b></td><td>${esc(a.dim||"")}</td>`+
-       `<td><input type="number" inputmode="decimal" step="0.5" min="0" data-ip="${i}"> <span class="tot" data-tp="${i}"></span><div class="aide">${a.upPlat?fmtN(a.upPlat)+" plaques / palette":""}</div></td>`+
-       `<td><input type="number" inputmode="decimal" step="0.5" min="0" data-im="${i}"> <span class="tot" data-tm="${i}"></span><div class="aide">${a.upMonte?fmtN(a.upMonte)+" cartons / palette":""}</div></td></tr>`;});
-  $("tInv").innerHTML=h; $("vInv").classList.add("on");
-};
-$("tInv").addEventListener("input",ev=>{const t=ev.target;const i=t.dataset.ip!=null?t.dataset.ip:t.dataset.im;$("iErr").textContent="";if(i!=null)totInv(Number(i));});
-$("iAnn").onclick=()=>confirmer("Quitter l'inventaire sans l'enregistrer ?",()=>$("vInv").classList.remove("on"));
-$("iOk").onclick=()=>{
-  const err=$("iErr"); if(!invOp){err.textContent="Indiquez qui fait l'inventaire.";return;}
-  const lignes=[]; let vides=0;
-  S.inv.forEach((a,i)=>{
-    if(a.unite){const q=nbr(document.querySelector(`[data-iq="${i}"]`).value);if(q==null||q<0)vides++;lignes.push({produit:a.produit,article:a.article,dim:a.dim,qte:q,unite:a.unite});return;}
-    const p=nbr(document.querySelector(`[data-ip="${i}"]`).value),m=nbr(document.querySelector(`[data-im="${i}"]`).value);
-    if(p==null||m==null||p<0||m<0)vides++;
-    lignes.push({produit:a.produit,article:a.article,dim:a.dim,plat:p,upPlat:a.upPlat||null,monte:m,upMonte:a.upMonte||null});});
-  if(vides){err.textContent=vides+" ligne"+(vides>1?"s":"")+" incomplète"+(vides>1?"s":"")+" : écrivez 0 quand il n'y en a pas.";return;}
-  const now=new Date().toISOString();
-  enqueue({type:"inventaire",id:uid(),t:now,par:invOp,lignes:lignes,commentaire:$("iCom").value.trim()});
-  S.lastInv=now; save(); $("vInv").classList.remove("on"); render();
-};
 
 /* ---------- réglages ---------- */
 $("gear").onclick=()=>{if(!S.pin){S.cur?null:show("setup");renderSetup();return;}$("pinIn").value="";$("pinErr").textContent="";$("vPin").classList.add("on");};
@@ -494,7 +349,7 @@ async function getConfig(){
   try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
     const r=await fetch(S.url+(S.url.includes("?")?"&":"?")+"action=config&key="+encodeURIComponent(S.key),{signal:ctl.signal,redirect:"follow"});clearTimeout(to);
     const j=await r.json(); if(!j.ok)return false;
-    if(Array.isArray(j.ops)&&j.ops.length)S.ops=j.ops; if(Array.isArray(j.fmts)&&j.fmts.length)S.fmts=j.fmts; if(Array.isArray(j.inv)&&j.inv.length)S.inv=j.inv;
+    if(Array.isArray(j.ops)&&j.ops.length)S.ops=j.ops; if(Array.isArray(j.fmts)&&j.fmts.length)S.fmts=j.fmts;
     lastOk=new Date();lastErr=null;save();return true;
   }catch(e){lastErr=String(e);return false;}
 }
