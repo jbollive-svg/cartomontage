@@ -359,6 +359,13 @@ setInterval(flush,20000);
 setInterval(()=>{if(!S.cur&&!document.querySelector(".voile.on"))getConfig().then(ok=>{if(ok&&!S.cur&&$("idle").offsetParent)renderIdle();});},3600000);
 setInterval(()=>{$("heure").textContent=new Date().toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});if(S.cur&&!$("run").classList.contains("hid"))renderRun();},1000);
 
+/* ---------- lien de configuration (QR code) : #m=TECO&u=<adresse>&k=<clé> ---------- */
+(function(){try{if(location.hash.length<2)return;const p=new URLSearchParams(location.hash.slice(1));const m=p.get("m"),u=p.get("u"),k=p.get("k");
+  history.replaceState(null,"",location.pathname);
+  if(S.cur||S.queue.length)return;
+  if(m==="TECO"||m==="BOIX")S.machine=m; if(k)S.key=k; if(u)S.url=""; save();
+  if(u)setTimeout(()=>{$("cfgUrl").value=u;$("cfgInfo").textContent="Réglages reçus par QR code : choisissez un code à 4 chiffres, saisissez le compteur, puis enregistrez.";},0);
+}catch(e){}})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 render(); getConfig().then(ok=>{if(ok&&!S.cur&&S.machine&&S.url)renderIdle();renderEtat();}); flush();
