@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#22573F">
+<title>Cart'O'Montage – saisie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--m:#2F75B5;--m2:#DDEBF7;--ink:#1f2a24;--green:#22573F;--red:#CE1719;--ok:#2E8B57;--warn:#E07B00;--grey:#6b6b6b;--card:#F3F7F4;--line:#d6ddd8}
+body.BOIX{--m:#CE1719;--m2:#EDEDED}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;user-select:none}
+header{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:4px solid var(--red)}
+header img{height:46px}
+header .titre{font-size:22px;font-weight:700;color:var(--green)}
+header .mach{margin-left:auto;background:var(--m);color:#fff;font-size:28px;font-weight:800;padding:6px 26px;border-radius:10px;letter-spacing:1px}
+body.BOIX header .mach{background:#5a5a5a;border-bottom:5px solid var(--red)}
+#gear{font-size:26px;background:none;border:none;color:#999;padding:4px 8px}
+#etat{display:flex;align-items:center;gap:10px;padding:6px 18px;font-size:16px;background:#f4f4f4}
+#etat .pt{width:14px;height:14px;border-radius:50%;background:var(--ok)}
+#etat.att .pt{background:var(--warn)} #etat.att{background:#FFF1DC}
+#etat .h{margin-left:auto;color:var(--grey)}
+main{padding:14px 18px 30px}
+h2{font-size:20px;margin:16px 0 8px;color:var(--green)}
+h2 .n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--m);color:#fff;margin-right:8px;font-size:18px}
+.grille{display:grid;gap:10px}
+.ops{grid-template-columns:repeat(6,1fr)}
+.fmts{grid-template-columns:repeat(5,1fr)}
+.bt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font-size:20px;font-weight:700;color:var(--ink);text-align:center;min-height:64px}
+.bt small{display:block;font-weight:400;font-size:13px;color:var(--grey);margin-top:4px}
+.bt.sel{background:var(--m);border-color:var(--m);color:#fff}
+.bt.sel small{color:#eef}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:#e8e8e8;color:#444;margin-top:4px}
+.bt.sel .tag{background:rgba(255,255,255,.25);color:#fff}
+.ligne{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+input[type=number],input[type=text],input[type=url],input[type=password]{font-size:30px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;width:260px;font-family:inherit}
+input:focus{outline:none;border-color:var(--m)}
+.aide{color:var(--grey);font-size:15px}
+.go{display:block;width:100%;margin-top:22px;padding:22px;font-size:32px;font-weight:800;border:none;border-radius:14px;background:var(--green);color:#fff}
+.go:disabled{background:#c9d1cc;color:#f4f4f4}
+.go.rouge{background:var(--red)} .go.orange{background:var(--warn)} .go.gris{background:#777}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#run .bloc{background:var(--m2);border-radius:16px;padding:22px 26px;text-align:center}
+#run .fmt{font-size:46px;font-weight:800;color:var(--m)}
+body.BOIX #run .fmt{color:#444}
+#run .nomf{font-size:18px;color:var(--grey)}
+#run .chrono{font-size:84px;font-weight:800;margin:10px 0;font-variant-numeric:tabular-nums}
+#run .qui{font-size:24px}
+#run.pause .bloc{background:#FFE3BF}
+#run .enpause{display:none;font-size:26px;font-weight:800;color:var(--warn)}
+#run.pause .enpause{display:block}
+.recent{margin-top:26px;border-top:1px solid var(--line);padding-top:8px}
+.recent table{width:100%;border-collapse:collapse;font-size:16px}
+.recent td{padding:6px 4px;border-bottom:1px solid #eee}
+.recent .st{font-weight:700} .st.ok{color:var(--ok)} .st.att{color:var(--warn)} .st.ann{color:#999;text-decoration:line-through}
+.mini{font-size:15px;padding:6px 12px;border-radius:8px;border:1px solid #bbb;background:#fff}
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding-top:30px;z-index:10;overflow:auto}
+.voile.on{display:flex}
+.modal{background:#fff;border-radius:16px;padding:22px 28px;width:min(900px,94vw);max-height:none}
+.modal h3{margin:0 0 12px;font-size:26px;color:var(--green)}
+.champ{display:flex;align-items:center;gap:16px;margin:12px 0}
+.champ label{width:260px;font-size:20px;font-weight:700}
+.pm{font-size:30px;width:64px;height:60px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800}
+.err{color:var(--red);font-weight:700;font-size:18px;min-height:24px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .bt{min-height:0;font-size:17px;padding:8px 14px}
+.calc{font-size:22px;background:var(--card);border-radius:10px;padding:10px 14px}
+.hid{display:none!important}
+.machsel{display:flex;gap:16px}
+.machsel .bt{font-size:34px;padding:20px 40px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Sacfel">
+  <div class="titre">Montage des cartons</div>
+  <div class="mach" id="lblMach">—</div>
+  <button id="gear" title="Réglages">⚙</button>
+</header>
+<div id="etat"><span class="pt"></span><span id="etatTxt">Démarrage…</span><span class="h" id="heure"></span></div>
+
+<main>
+<!-- ===== Réglages (première utilisation) ===== -->
+<section id="setup" class="hid">
+  <h2>Réglage de la tablette</h2>
+  <p class="aide">À faire une seule fois par le responsable. Ensuite, l'opérateur ne voit plus cet écran.</p>
+  <div class="champ"><label>Machine de cette tablette</label>
+    <div class="machsel"><button class="bt" data-m="TECO">TECO</button><button class="bt" data-m="BOIX">BOIX</button></div></div>
+  <div class="champ"><label>Adresse du Google Sheet (URL de l'application Apps Script)</label><input type="url" id="cfgUrl" style="width:100%;font-size:16px" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  <div class="champ"><label>Clé (identique à celle du script)</label><input type="text" id="cfgKey" style="font-size:20px"></div>
+  <div class="champ"><label>Code des réglages (4 chiffres)</label><input type="password" inputmode="numeric" id="cfgPin" maxlength="6" style="font-size:20px;width:160px"></div>
+  <div class="champ"><label>Compteur actuel de la machine</label><input type="number" inputmode="numeric" id="cfgCpt" style="font-size:20px;width:220px"></div>
+  <div class="err" id="cfgErr"></div>
+  <button class="go" id="cfgOk">Enregistrer et tester la connexion</button>
+  <p class="aide" id="cfgInfo"></p>
+</section>
+
+<!-- ===== Démarrer une série ===== -->
+<section id="idle" class="hid">
+  <h2><span class="n">1</span>Qui monte ? <span class="aide">(1 à 3 personnes)</span></h2>
+  <div class="grille ops" id="gOps"></div>
+  <h2><span class="n">2</span>Quel carton ?</h2>
+  <div class="grille fmts" id="gFmts"></div>
+  <h2><span class="n">3</span>Compteur de la machine au départ</h2>
+  <div class="ligne"><input type="number" inputmode="numeric" id="cptDeb"><span class="aide" id="cptAide"></span></div>
+  <div class="err" id="idleErr"></div>
+  <button class="go" id="btStart" disabled>▶ DÉMARRER</button>
+  <div class="recent"><h2 style="font-size:17px">Dernières séries de cette tablette</h2><table id="tRecent"></table></div>
+</section>
+
+<!-- ===== Série en cours ===== -->
+<section id="run" class="hid">
+  <div class="bloc">
+    <div class="fmt" id="rFmt"></div><div class="nomf" id="rNom"></div>
+    <div class="enpause" id="rPause">⏸ EN PAUSE</div>
+    <div class="chrono" id="rChrono">0:00</div>
+    <div class="qui" id="rQui"></div>
+    <div class="aide" id="rDeb"></div>
+  </div>
+  <div class="deux">
+    <button class="go orange" id="btPause">⏸ PAUSE</button>
+    <button class="go rouge" id="btEnd">■ FIN DE SÉRIE<br><span style="font-size:18px;font-weight:400">(changement de carton, fin de journée, changement d'équipe)</span></button>
+  </div>
+  <div class="recent"><h2 style="font-size:17px">Dernières séries de cette tablette</h2><table id="tRecent2"></table></div>
+</section>
+</main>
+
+<!-- ===== Fin de série ===== -->
+<div class="voile" id="vEnd"><div class="modal">
+  <h3>Fin de série : <span id="eFmt"></span></h3>
+  <div class="champ"><label>Compteur machine maintenant</label><input type="number" inputmode="numeric" id="eCpt"><span class="aide" id="eCptDeb"></span></div>
+  <div class="champ"><label>Rebuts (0 si aucun)</label><button class="pm" data-d="-1">−</button><input type="number" inputmode="numeric" id="eReb" style="width:140px" placeholder="?"><button class="pm" data-d="1">+</button></div>
+  <div class="champ"><label>Cartons bons</label><input type="number" inputmode="numeric" id="eBons"><span class="aide">calculé : compteur − départ − rebuts. Corrigez si besoin.</span></div>
+  <div class="calc" id="eCalc"></div>
+  <div class="champ" style="align-items:flex-start"><label>Observation</label>
+    <div style="flex:1"><div class="chips" id="eChips"></div><input type="text" id="eCom" style="width:100%;font-size:20px;margin-top:8px" placeholder="(facultatif)"></div></div>
+  <div class="err" id="eErr"></div>
+  <div class="deux"><button class="go gris" id="eAnn">Retour</button><button class="go" id="eOk">✔ ENREGISTRER</button></div>
+</div></div>
+
+<!-- ===== Code réglages ===== -->
+<div class="voile" id="vPin"><div class="modal" style="width:420px">
+  <h3>Code des réglages</h3>
+  <input type="password" inputmode="numeric" id="pinIn" style="width:100%">
+  <div class="err" id="pinErr"></div>
+  <div class="deux"><button class="go gris" id="pinNo">Annuler</button><button class="go" id="pinOk">OK</button></div>
+</div></div>
+
+<!-- ===== Confirmation ===== -->
+<div class="voile" id="vConf"><div class="modal" style="width:560px">
+  <h3 id="cTxt"></h3>
+  <div class="deux"><button class="go gris" id="cNo">Non</button><button class="go rouge" id="cOk">Oui</button></div>
+</div></div>
+
+<script>
+"use strict";
+const LS="cartomontage_v1";
+const DEF_OPS=["Carlos","Victor","Nuno","Emmanuel","Alexandre","Nelson","Patrick","Martinho","Jose","Serge","Tiago"];
+const DEF_FMTS=[
+ {code:"M. FRAISE",nom:"40x30x10.5 Fraises Marianne",taille:"40x30"},
+ {code:"60x40x10,5",nom:"60x40x10.5 Fraise Marianne (ZP)",taille:"60x40"},
+ {code:"M. PLAFORM",nom:"60x40x12 Marianne Plaform",taille:"60x40"},
+ {code:"M. CHEFE",nom:"40x30x22 Metro",taille:"40x30"},
+ {code:"BON ENGAGE",nom:"60x40x12 Aubergine Bon & Engagé",taille:"60x40"},
+ {code:"PIMENT",nom:"40x30x14,5 Marianne Piment",taille:"40x30"},
+ {code:"M. NOIR",nom:"30x20x7 Marianne Sacfel",taille:"30x20"},
+ {code:"TOMATE",nom:"40x30x12 Marianne noir",taille:"40x30"},
+ {code:"NEUTRO",nom:"40x30x20 Neutre",taille:"40x30"},
+ {code:"LDL",nom:"60x40x12 Aubergines Lidl",taille:"60x40"}];
+const COMS=["Panne","Réglage machine","Manque de cartons","Problème de colle","Bourrage","Fin de journée","Changement d'équipe"];
+const $=id=>document.getElementById(id);
+let S=load(); let selOps=[], selFmt=null, sending=false, lastOk=null, lastErr=null;
+
+function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)return s;}catch(e){}
+  return {machine:null,url:"",key:"",pin:"",ops:DEF_OPS,fmts:DEF_FMTS,lastCpt:null,cur:null,queue:[],recent:[],lastOps:[]};}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alertErr("Mémoire de la tablette pleine ou indisponible");}}
+function uid(){return (S.machine||"X")+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
+function hm(d){d=new Date(d);return d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});}
+function dur(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),h=Math.floor(m/60);return h+":"+String(m%60).padStart(2,"0");}
+function nbr(v){return v===""||v==null?null:Number(v);}
+function fmtN(n){return n==null?"":Number(n).toLocaleString("fr-FR");}
+function alertErr(t){$("etatTxt").textContent=t;}
+
+/* ---------- écrans ---------- */
+function show(id){for(const s of ["setup","idle","run"])$(s).classList.toggle("hid",s!==id);}
+function render(){
+  document.body.className=S.machine||"";
+  $("lblMach").textContent=S.machine?("MACHINE "+S.machine):"—";
+  if(!S.machine||!S.url){renderSetup();show("setup");return;}
+  if(S.cur){renderRun();show("run");}else{renderIdle();show("idle");}
+  renderRecent(); renderEtat();
+}
+function renderSetup(){
+  document.querySelectorAll(".machsel .bt").forEach(b=>b.classList.toggle("sel",b.dataset.m===S.machine));
+  $("cfgUrl").value=S.url||""; $("cfgKey").value=S.key||""; $("cfgPin").value=S.pin||""; $("cfgCpt").value=S.lastCpt==null?"":S.lastCpt;
+}
+function renderIdle(){
+  if(!selOps.length&&S.lastOps)selOps=S.lastOps.filter(o=>S.ops.includes(o));
+  $("gOps").innerHTML=S.ops.map(o=>`<button class="bt${selOps.includes(o)?" sel":""}" data-o="${esc(o)}">${esc(o)}</button>`).join("");
+  $("gFmts").innerHTML=S.fmts.map(f=>`<button class="bt${selFmt===f.code?" sel":""}" data-f="${esc(f.code)}">${esc(f.code)}<small>${esc(f.nom||"")}</small>${f.taille?`<span class="tag">${esc(f.taille)}</span>`:""}</button>`).join("");
+  if($("cptDeb").value===""&&S.lastCpt!=null)$("cptDeb").value=S.lastCpt;
+  $("cptAide").textContent=S.lastCpt!=null?("Dernier relevé : "+fmtN(S.lastCpt)+". Vérifiez sur l'afficheur de la machine."):"Lisez le compteur sur la machine.";
+  checkStart();
+}
+function checkStart(){$("btStart").disabled=!(selOps.length&&selFmt&&$("cptDeb").value!=="");}
+function fmtOf(code){return S.fmts.find(f=>f.code===code)||{code:code,nom:""};}
+function pauseMs(c,now){let t=0;for(const p of c.pauses){t+=(p.e?new Date(p.e):now)-new Date(p.s);}return t;}
+function renderRun(){
+  const c=S.cur,f=fmtOf(c.fmt),now=new Date();
+  $("rFmt").textContent=f.code; $("rNom").textContent=f.nom||"";
+  $("rQui").textContent=c.ops.join(" · ");
+  $("rDeb").textContent="Démarré à "+hm(c.start)+" · compteur au départ "+fmtN(c.cptDeb);
+  const paused=c.pauses.length&&!c.pauses[c.pauses.length-1].e;
+  $("run").classList.toggle("pause",!!paused);
+  $("rPause").textContent=paused?("⏸ EN PAUSE depuis "+hm(c.pauses[c.pauses.length-1].s)):"";
+  $("btPause").textContent=paused?"▶ REPRENDRE":"⏸ PAUSE";
+  $("rChrono").textContent=dur(now-new Date(c.start)-pauseMs(c,now));
+}
+function renderRecent(){
+  const rows=S.recent.slice(0,6).map(r=>{
+    const st=r.annule?'<span class="st ann">annulée</span>':(S.queue.some(q=>q.id===r.id)?'<span class="st att">⏳ en attente d\'envoi</span>':'<span class="st ok">✔ envoyée</span>');
+    const can=!r.annule&&(Date.now()-new Date(r.fin))<30*60000;
+    return `<tr><td>${hm(r.debut)}–${hm(r.fin)}</td><td><b>${esc(r.format)}</b></td><td>${esc(r.ops.join(", "))}</td><td>${fmtN(r.bons)} bons</td><td>${fmtN(r.rebuts)} rebuts</td><td>${st}</td><td>${can?`<button class="mini" data-ann="${r.id}">Annuler</button>`:""}</td></tr>`;}).join("");
+  const html=rows||'<tr><td class="aide">Aucune série pour l\'instant.</td></tr>';
+  $("tRecent").innerHTML=html; $("tRecent2").innerHTML=html;
+}
+function renderEtat(){
+  const n=S.queue.length, e=$("etat");
+  e.classList.toggle("att",n>0||lastErr!=null);
+  let t;
+  if(n===0) t="Connecté · tout est envoyé"+(lastOk?" ("+hm(lastOk)+")":"");
+  else t="Pas de réseau : "+n+" saisie"+(n>1?"s":"")+" gardée"+(n>1?"s":"")+" dans la tablette · envoi automatique dès que le réseau revient";
+  if(n===0&&lastErr)t="Pas de réseau pour l'instant · rien en attente";
+  $("etatTxt").textContent=t;
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ---------- actions ---------- */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b)return;
+  if(b.dataset.o!=null){const o=b.dataset.o;
+    if(selOps.includes(o))selOps=selOps.filter(x=>x!==o);else{if(selOps.length>=3){$("idleErr").textContent="3 personnes maximum.";return;}selOps.push(o);}
+    $("idleErr").textContent="";renderIdle();}
+  else if(b.dataset.f!=null){selFmt=b.dataset.f;renderIdle();}
+  else if(b.dataset.m){S.machine=b.dataset.m;document.body.className=S.machine;renderSetup();$("lblMach").textContent="MACHINE "+S.machine;}
+  else if(b.dataset.ann){confirmer("Annuler cette série ? Elle sera barrée dans le Google Sheet.",()=>annuler(b.dataset.ann));}
+  else if(b.dataset.d){$("eErr").textContent="";const v=Math.max(0,(nbr($("eReb").value)||0)+Number(b.dataset.d));$("eReb").value=v;majCalc(true);}
+  else if(b.dataset.c){$("eCom").value=($("eCom").value?$("eCom").value+" · ":"")+b.dataset.c;}
+});
+$("cptDeb").addEventListener("input",checkStart);
+$("btStart").onclick=()=>{
+  const cpt=nbr($("cptDeb").value);
+  if(cpt==null||cpt<0){$("idleErr").textContent="Saisissez le compteur de la machine.";return;}
+  if(S.lastCpt!=null&&cpt<S.lastCpt){$("idleErr").textContent="Le compteur est plus petit que le dernier relevé ("+fmtN(S.lastCpt)+"). Vérifiez.";if(!$("idleErr").dataset.f){$("idleErr").dataset.f=1;return;}}
+  delete $("idleErr").dataset.f;
+  const now=new Date().toISOString();
+  S.cur={id:uid(),ops:selOps.slice(),fmt:selFmt,start:now,cptDeb:cpt,pauses:[]};
+  S.lastOps=selOps.slice(); S.lastCpt=cpt;
+  enqueue({type:"debut",id:uid(),serie:S.cur.id,t:now,format:selFmt,ops:S.cur.ops,cptDeb:cpt});
+  selFmt=null; $("cptDeb").value=""; save(); render();
+};
+$("btPause").onclick=()=>{
+  const c=S.cur,now=new Date().toISOString(),last=c.pauses[c.pauses.length-1];
+  if(last&&!last.e){last.e=now;enqueue({type:"reprise",id:uid(),serie:c.id,t:now});}
+  else{c.pauses.push({s:now,e:null});enqueue({type:"pause",id:uid(),serie:c.id,t:now});}
+  save();renderRun();
+};
+$("btEnd").onclick=()=>{
+  const c=S.cur; $("eFmt").textContent=c.fmt+" · "+c.ops.join(", ");
+  $("eCpt").value=""; $("eReb").value=""; $("eBons").value=""; $("eCom").value=""; $("eErr").textContent="";
+  $("eCptDeb").textContent="départ : "+fmtN(c.cptDeb); $("eBons").dataset.man="";
+  $("eChips").innerHTML=COMS.map(t=>`<button class="bt" data-c="${esc(t)}">${esc(t)}</button>`).join("");
+  majCalc(); $("vEnd").classList.add("on");
+};
+$("eAnn").onclick=()=>$("vEnd").classList.remove("on");
+$("eCpt").addEventListener("input",()=>{$("eErr").textContent="";majCalc(true);});
+$("eReb").addEventListener("input",()=>{$("eErr").textContent="";majCalc(true);});
+$("eBons").addEventListener("input",()=>{$("eBons").dataset.man="1";majCalc(false);});
+function majCalc(recalc){
+  const c=S.cur,fin=nbr($("eCpt").value),reb=nbr($("eReb").value);
+  if(recalc&&!$("eBons").dataset.man&&fin!=null)$("eBons").value=Math.max(0,fin-c.cptDeb-(reb||0));
+  const now=new Date(),h=(now-new Date(c.start)-pauseMs(c,now))/3600000,b=nbr($("eBons").value);
+  $("eCalc").textContent="Durée de travail : "+dur(h*3600000)+(b?"  ·  cadence : "+Math.round(b/Math.max(h,0.01)).toLocaleString("fr-FR")+" cartons / heure":"");
+}
+$("eOk").onclick=()=>{
+  const c=S.cur,fin=nbr($("eCpt").value),reb=nbr($("eReb").value),bons=nbr($("eBons").value),err=$("eErr");
+  if(fin==null){err.textContent="Saisissez le compteur de la machine.";return;}
+  if(fin<c.cptDeb){err.textContent="Le compteur ("+fmtN(fin)+") est plus petit qu'au départ ("+fmtN(c.cptDeb)+").";return;}
+  if(reb==null){err.textContent="Saisissez les rebuts (0 s'il n'y en a pas).";return;}
+  if(bons==null){err.textContent="Saisissez le nombre de cartons bons.";return;}
+  const now=new Date(), h=(now-new Date(c.start)-pauseMs(c,now))/3600000;
+  if(bons>0&&h>0&&bons/h>3000&&!err.dataset.f){err.textContent="Plus de 3 000 cartons/heure : vérifiez le compteur, puis appuyez de nouveau sur Enregistrer.";err.dataset.f=1;return;}
+  delete err.dataset.f;
+  const last=c.pauses[c.pauses.length-1]; if(last&&!last.e)last.e=now.toISOString();
+  const pmin=Math.round(pauseMs(c,now)/60000);
+  const item={type:"serie",id:c.id,date:c.start,machine:S.machine,ops:c.ops,format:c.fmt,debut:c.start,fin:now.toISOString(),
+    pauseMin:pmin,pause1:c.pauses.length?c.pauses[0].s:null,cptDeb:c.cptDeb,cptFin:fin,rebuts:reb,bons:bons,bonsCorriges:!!$("eBons").dataset.man,
+    commentaire:$("eCom").value.trim(),nbPauses:c.pauses.length};
+  enqueue(item);
+  S.recent.unshift({id:c.id,debut:c.start,fin:item.fin,format:c.fmt,ops:c.ops,bons:bons,rebuts:reb});
+  S.recent=S.recent.slice(0,30); S.lastCpt=fin; S.cur=null; save();
+  $("vEnd").classList.remove("on"); render();
+};
+function annuler(id){const r=S.recent.find(x=>x.id===id);if(!r)return;r.annule=true;
+  const qi=S.queue.findIndex(q=>q.id===id&&q.type==="serie");
+  if(qi>=0)S.queue.splice(qi,1);else enqueue({type:"annul",id:uid(),serie:id,t:new Date().toISOString()});
+  save();render();}
+function confirmer(t,fn){$("cTxt").textContent=t;$("vConf").classList.add("on");$("cOk").onclick=()=>{$("vConf").classList.remove("on");fn();};$("cNo").onclick=()=>$("vConf").classList.remove("on");}
+
+/* ---------- réglages ---------- */
+$("gear").onclick=()=>{if(!S.pin){S.cur?null:show("setup");renderSetup();return;}$("pinIn").value="";$("pinErr").textContent="";$("vPin").classList.add("on");};
+$("pinNo").onclick=()=>$("vPin").classList.remove("on");
+$("pinOk").onclick=()=>{if($("pinIn").value===S.pin){$("vPin").classList.remove("on");renderSetup();show("setup");}else $("pinErr").textContent="Code incorrect.";};
+$("cfgOk").onclick=async()=>{
+  const url=$("cfgUrl").value.trim(),key=$("cfgKey").value.trim(),cpt=nbr($("cfgCpt").value);
+  if(!S.machine){$("cfgErr").textContent="Choisissez la machine.";return;}
+  if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)&&!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(url)){$("cfgErr").textContent="L'adresse doit commencer par https://script.google.com/ et finir par /exec";return;}
+  if(!/^\d{4,6}$/.test($("cfgPin").value)){$("cfgErr").textContent="Code de 4 à 6 chiffres.";return;}
+  S.url=url;S.key=key;S.pin=$("cfgPin").value;if(cpt!=null)S.lastCpt=cpt;save();
+  $("cfgErr").textContent="";$("cfgInfo").textContent="Test de la connexion…";
+  const ok=await getConfig();
+  $("cfgInfo").textContent=ok?"Connexion réussie : "+S.ops.length+" opérateurs et "+S.fmts.length+" formats chargés depuis le Google Sheet.":"Réglages enregistrés, mais le Google Sheet ne répond pas (réseau ou clé). Les saisies seront gardées dans la tablette.";
+  setTimeout(render,ok?1200:3500);
+};
+
+/* ---------- envoi ---------- */
+function enqueue(it){it.tablette=S.machine;S.queue.push(it);save();renderEtat();renderRecent();flush();}
+async function post(body){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+  try{const r=await fetch(S.url,{method:"POST",body:JSON.stringify(body),headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ctl.signal,redirect:"follow"});
+    return await r.json();}finally{clearTimeout(to);}
+}
+async function flush(){
+  if(sending||!S.url||!S.queue.length)return; sending=true;
+  try{
+    const lot=S.queue.slice(0,40);
+    const res=await post({key:S.key,action:"saisie",items:lot});
+    if(res&&res.ok){const done=new Set(res.done||[]);S.queue=S.queue.filter(q=>!done.has(q.id));lastOk=new Date();lastErr=null;save();}
+    else{lastErr=(res&&res.error)||"Réponse invalide";if(res&&res.error==="cle")alertErr("Clé refusée par le Google Sheet : vérifiez les réglages.");}
+  }catch(e){lastErr=String(e);}
+  sending=false; renderEtat(); renderRecent();
+  if(!lastErr&&S.queue.length)setTimeout(flush,300);
+}
+async function getConfig(){
+  if(!S.url)return false;
+  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+    const r=await fetch(S.url+(S.url.includes("?")?"&":"?")+"action=config&key="+encodeURIComponent(S.key),{signal:ctl.signal,redirect:"follow"});clearTimeout(to);
+    const j=await r.json(); if(!j.ok)return false;
+    if(Array.isArray(j.ops)&&j.ops.length)S.ops=j.ops; if(Array.isArray(j.fmts)&&j.fmts.length)S.fmts=j.fmts;
+    lastOk=new Date();lastErr=null;save();return true;
+  }catch(e){lastErr=String(e);return false;}
+}
+window.addEventListener("online",flush);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){flush();render();}});
+setInterval(flush,20000);
+setInterval(()=>{if(!S.cur&&!document.querySelector(".voile.on"))getConfig().then(ok=>{if(ok&&!S.cur&&$("idle").offsetParent)renderIdle();});},3600000);
+setInterval(()=>{$("heure").textContent=new Date().toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});if(S.cur&&!$("run").classList.contains("hid"))renderRun();},1000);
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+render(); getConfig().then(ok=>{if(ok&&!S.cur&&S.machine&&S.url)renderIdle();renderEtat();}); flush();
+</script>
+</body>
+</html>
