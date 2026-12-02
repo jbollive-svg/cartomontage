@@ -96,7 +96,7 @@ input[type=datetime-local]{font-size:24px;padding:10px 14px;border:2px solid var
 <div id="etat"><span class="pt"></span><span id="etatTxt">Démarrage…</span><span class="h" id="heure"></span></div>
 
 <main>
-<div id="invCard" class="hid"><div><div class="t">📦 INVENTAIRE DES CARTONS</div><div class="s" id="invInfo">À faire chaque semaine : palettes à plat et palettes montées.</div></div><button id="btInv">Faire l'inventaire</button></div>
+<div id="invCard" class="hid"><div><div class="t">📦 INVENTAIRE DES CARTONS</div><div class="s" id="invInfo">À faire chaque semaine : palettes à plat, palettes montées et sacs de colle.</div></div><button id="btInv">Faire l'inventaire</button></div>
 <!-- ===== Réglages (première utilisation) ===== -->
 <section id="setup" class="hid">
   <h2>Réglage de la tablette</h2>
@@ -176,7 +176,7 @@ input[type=datetime-local]{font-size:24px;padding:10px 14px;border:2px solid var
 <div class="voile" id="vInv"><div class="modal" style="width:min(1150px,97vw)">
   <h3>📦 Inventaire des cartons</h3>
   <div class="champ" style="align-items:flex-start"><label>Qui fait l'inventaire ?</label><div class="chips" id="iOps" style="flex:1"></div></div>
-  <p class="aide" style="margin:4px 0 8px">Comptez les palettes dans tout le stock. Demi-palette = 0,5. Écrivez 0 s'il n'y en a pas : aucune case ne doit rester vide.</p>
+  <p class="aide" style="margin:4px 0 8px">Comptez les palettes dans tout le stock, puis les sacs de colle en bas de page. Demi-palette = 0,5. Écrivez 0 s'il n'y en a pas : aucune case ne doit rester vide.</p>
   <table class="tinv" id="tInv"></table>
   <div class="champ"><label>Observation</label><input type="text" id="iCom" style="flex:1;font-size:20px" placeholder="(facultatif)"></div>
   <div class="err" id="iErr"></div>
@@ -212,10 +212,10 @@ const DEF_FMTS=[
  {code:"TOMATE",nom:"40x30x12 Marianne noir",taille:"40x30"},
  {code:"NEUTRO",nom:"40x30x20 Neutre",taille:"40x30"},
  {code:"LDL",nom:"60x40x12 Aubergines Lidl",taille:"60x40"}];
-const DEF_INV=[{"produit":"AUBERGINE / POIVRON","article":"PLAQUE BON ET ENGAGE","dim":"60*40*12","upPlat":600,"upMonte":70},{"produit":"AUBERGINE / POIVRON","article":"PLAQUE MARIANNE PLAFORM","dim":"60*40*12","upPlat":600,"upMonte":70},{"produit":"AUBERGINE / POIVRON","article":"LIDL FILET VERT","dim":"60*40*16","upPlat":null,"upMonte":70},{"produit":"AUBERGINE / POIVRON","article":"LIDL","dim":"60*40*12","upPlat":600,"upMonte":70},{"produit":"AUBERGINES","article":"NEUTRE VERT","dim":"60*40*16","upPlat":null,"upMonte":70},{"produit":"AUBERGINES","article":"METRO CHEF","dim":"40*30*22","upPlat":640,"upMonte":90},{"produit":"FRAISE","article":"MARIANNE","dim":"30*40*10,5","upPlat":1600,"upMonte":200},{"produit":"FRAISE","article":"MARIANNE","dim":"60*40*10,5","upPlat":null,"upMonte":null},{"produit":"FRAISE","article":"MARIANNE NOIR SACFEL 800G","dim":"30*20*7","upPlat":3200,"upMonte":300},{"produit":"PIMENTS COURGETTES","article":"MARIANNE","dim":"40*30*14,5","upPlat":600,"upMonte":120},{"produit":"POIVRONS","article":"PLAQUE NEUTRE","dim":"40*30*22","upPlat":600,"upMonte":90}];
+const DEF_INV=[{"produit":"LÉGUMES","article":"PLAQUE BON ET ENGAGE","dim":"60*40*12","upPlat":600,"upMonte":70,"unite":null},{"produit":"LÉGUMES","article":"PLAQUE MARIANNE PLAFORM","dim":"60*40*12","upPlat":600,"upMonte":70,"unite":null},{"produit":"LÉGUMES","article":"LIDL","dim":"60*40*12","upPlat":600,"upMonte":70,"unite":null},{"produit":"LÉGUMES","article":"METRO CHEF","dim":"40*30*22","upPlat":640,"upMonte":90,"unite":null},{"produit":"LÉGUMES","article":"METRO NEUTRE","dim":"40*30*22","upPlat":600,"upMonte":90,"unite":null},{"produit":"LÉGUMES","article":"MARIANNE","dim":"40*30*14,5","upPlat":600,"upMonte":120,"unite":null},{"produit":"FRAISE","article":"MARIANNE","dim":"40*30*10,5","upPlat":1600,"upMonte":200,"unite":null},{"produit":"FRAISE","article":"MARIANNE","dim":"60*40*10,5","upPlat":null,"upMonte":null,"unite":null},{"produit":"FRAISE","article":"MARIANNE NOIR SACFEL 800G","dim":"30*20*7","upPlat":3200,"upMonte":300,"unite":null},{"produit":"SAC DE COLLE","article":"SACS DE COLLE (15 kg)","dim":"","upPlat":null,"upMonte":null,"unite":"sacs"}];
 const COMS=["Panne","Réglage machine","Manque de cartons","Problème de colle","Bourrage","Fin de journée","Changement d'équipe"];
 const $=id=>document.getElementById(id);
-let S=load(); if(!S.inv)S.inv=DEF_INV; let selOps=[], selFmt=null, sending=false, lastOk=null, lastErr=null;
+let S=load(); if(!S.inv||S.invV!==2){S.inv=DEF_INV;S.invV=2;} let selOps=[], selFmt=null, sending=false, lastOk=null, lastErr=null;
 
 function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)return s;}catch(e){}
   return {machine:null,url:"",key:"",pin:"",ops:DEF_OPS,fmts:DEF_FMTS,lastCpt:null,cur:null,queue:[],recent:[],lastOps:[],inv:DEF_INV,lastInv:null};}
@@ -245,7 +245,7 @@ function render(){
 function renderInvCard(){
   const j=S.lastInv?Math.floor((Date.now()-new Date(S.lastInv))/86400000):null, ok=j!=null&&j<7;
   $("invCard").classList.toggle("ok",ok);
-  $("invInfo").textContent=S.lastInv?("Dernier inventaire saisi sur cette tablette : "+jm(S.lastInv)+(ok?".":" — à refaire cette semaine.")):"À faire chaque semaine : palettes à plat et palettes montées.";
+  $("invInfo").textContent=S.lastInv?("Dernier inventaire saisi sur cette tablette : "+jm(S.lastInv)+(ok?".":" — à refaire cette semaine.")):"À faire chaque semaine : palettes à plat, palettes montées et sacs de colle.";
 }
 function renderSetup(){
   document.querySelectorAll(".machsel .bt").forEach(b=>b.classList.toggle("sel",b.dataset.m===S.machine));
@@ -423,7 +423,8 @@ $("mOk").onclick=()=>{
 let invOp=null;
 function renderInvOps(){$("iOps").innerHTML=S.ops.map(o=>`<button class="bt${invOp===o?" sel":""}" data-io="${esc(o)}">${esc(o)}</button>`).join("");}
 function totInv(i){
-  const a=S.inv[i],p=nbr(document.querySelector(`[data-ip="${i}"]`).value),m=nbr(document.querySelector(`[data-im="${i}"]`).value);
+  const a=S.inv[i]; if(a.unite)return;
+  const p=nbr(document.querySelector(`[data-ip="${i}"]`).value),m=nbr(document.querySelector(`[data-im="${i}"]`).value);
   document.querySelector(`[data-tp="${i}"]`).textContent=(p!=null&&a.upPlat)?"= "+fmtN(Math.round(p*a.upPlat))+" plaques":"";
   document.querySelector(`[data-tm="${i}"]`).textContent=(m!=null&&a.upMonte)?"= "+fmtN(Math.round(m*a.upMonte))+" cartons":"";
 }
@@ -432,20 +433,23 @@ $("btInv").onclick=()=>{
   let h='<tr><th>Carton</th><th>Dimension</th><th>Palettes À PLAT (plaques)</th><th>Palettes MONTÉES (cartons)</th></tr>',g=null;
   S.inv.forEach((a,i)=>{
     if(a.produit!==g){g=a.produit;h+=`<tr class="grp"><td colspan="4">${esc(g||"")}</td></tr>`;}
+    if(a.unite){h+=`<tr><td><b>${esc(a.article)}</b></td><td>${esc(a.dim||"")}</td><td colspan="2"><input type="number" inputmode="decimal" step="0.5" min="0" data-iq="${i}"> <span class="tot">${esc(a.unite)} en stock (entamé = 0,5)</span></td></tr>`;return;}
     h+=`<tr><td><b>${esc(a.article)}</b></td><td>${esc(a.dim||"")}</td>`+
        `<td><input type="number" inputmode="decimal" step="0.5" min="0" data-ip="${i}"> <span class="tot" data-tp="${i}"></span><div class="aide">${a.upPlat?fmtN(a.upPlat)+" plaques / palette":""}</div></td>`+
        `<td><input type="number" inputmode="decimal" step="0.5" min="0" data-im="${i}"> <span class="tot" data-tm="${i}"></span><div class="aide">${a.upMonte?fmtN(a.upMonte)+" cartons / palette":""}</div></td></tr>`;});
   $("tInv").innerHTML=h; $("vInv").classList.add("on");
 };
-$("tInv").addEventListener("input",ev=>{const t=ev.target;const i=t.dataset.ip!=null?t.dataset.ip:t.dataset.im;if(i!=null){$("iErr").textContent="";totInv(Number(i));}});
+$("tInv").addEventListener("input",ev=>{const t=ev.target;const i=t.dataset.ip!=null?t.dataset.ip:t.dataset.im;$("iErr").textContent="";if(i!=null)totInv(Number(i));});
 $("iAnn").onclick=()=>confirmer("Quitter l'inventaire sans l'enregistrer ?",()=>$("vInv").classList.remove("on"));
 $("iOk").onclick=()=>{
   const err=$("iErr"); if(!invOp){err.textContent="Indiquez qui fait l'inventaire.";return;}
   const lignes=[]; let vides=0;
-  S.inv.forEach((a,i)=>{const p=nbr(document.querySelector(`[data-ip="${i}"]`).value),m=nbr(document.querySelector(`[data-im="${i}"]`).value);
+  S.inv.forEach((a,i)=>{
+    if(a.unite){const q=nbr(document.querySelector(`[data-iq="${i}"]`).value);if(q==null||q<0)vides++;lignes.push({produit:a.produit,article:a.article,dim:a.dim,qte:q,unite:a.unite});return;}
+    const p=nbr(document.querySelector(`[data-ip="${i}"]`).value),m=nbr(document.querySelector(`[data-im="${i}"]`).value);
     if(p==null||m==null||p<0||m<0)vides++;
     lignes.push({produit:a.produit,article:a.article,dim:a.dim,plat:p,upPlat:a.upPlat||null,monte:m,upMonte:a.upMonte||null});});
-  if(vides){err.textContent=vides+" ligne"+(vides>1?"s":"")+" incomplète"+(vides>1?"s":"")+" : écrivez 0 quand il n'y a pas de palette.";return;}
+  if(vides){err.textContent=vides+" ligne"+(vides>1?"s":"")+" incomplète"+(vides>1?"s":"")+" : écrivez 0 quand il n'y en a pas.";return;}
   const now=new Date().toISOString();
   enqueue({type:"inventaire",id:uid(),t:now,par:invOp,lignes:lignes,commentaire:$("iCom").value.trim()});
   S.lastInv=now; save(); $("vInv").classList.remove("on"); render();
